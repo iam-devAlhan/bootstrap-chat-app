@@ -24,7 +24,7 @@ def create_room(request):
             )
             room.participants.add(request.user)
             return redirect("chat_room", room_name=room.name)
-    return redirect("chat_index")
+    return redirect("chat")
 
 @login_required
 def chat_room(request, room_name):

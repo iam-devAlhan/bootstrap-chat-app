@@ -21,8 +21,8 @@ from .views import health_check_view, liveness_check_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('/health', health_check_view, name="health"),
-    path('/health/live', liveness_check_view, name="liveness"),
+    path('/health/', health_check_view, name="health"),
+    path('/health/live/', liveness_check_view, name="liveness"),
     path('accounts/', include('accounts.urls')),
     path('chat/', include('chat.urls')),
     path("", RedirectView.as_view(pattern_name="chat", permanent=False)),

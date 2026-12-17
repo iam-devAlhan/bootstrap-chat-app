@@ -84,7 +84,7 @@ RUN APP_ENV=development SECRET_KEY=build-placeholder python manage.py collectsta
 EXPOSE 8000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0', timeout=3).read()"]
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1/health/', timeout=3).read()"]
 
 ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["daphne", "-b", "0.0.0.0", "-p", "8000", "--application-close-timeout", "30", "config.asgi:application"]
