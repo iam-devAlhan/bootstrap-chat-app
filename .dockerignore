@@ -17,3 +17,4 @@ media/
 .pytest_cache/
 .coverage
 htmlcov/
+aws/

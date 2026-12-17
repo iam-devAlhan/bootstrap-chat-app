@@ -4,3 +4,4 @@ __pycache__/
 db.sqlite3
 .env
 env/
+aws/k8s/*/secret.yaml
