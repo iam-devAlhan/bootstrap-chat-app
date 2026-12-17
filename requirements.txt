@@ -17,6 +17,8 @@ idna==3.22
 Incremental==24.11.0
 msgpack==1.2.4
 packaging==26.4
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pycparser==3.12
 pyOpenSSL==26.5.1
 python-dotenv==1.2.4
