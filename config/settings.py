@@ -24,8 +24,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
@@ -73,7 +71,6 @@ CHANNEL_LAYERS = {
             "hosts": [
                 {
                     "address": os.environ.get("REDIS_URL", "redis://127.0.0.1"),
-                    "port": int(os.environ.get("REDIS_PORT", 6379)),
                     "socket_timeout": None
                 }
             ],
@@ -83,6 +80,7 @@ CHANNEL_LAYERS = {
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -118,12 +116,55 @@ ASGI_APPLICATION = 'config.asgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+
+if APP_ENV not in {"development", "test", "production"}:
+    raise ValueError(f"Invalid APP_ENV: {APP_ENV}")
+
+# Security settings
+if APP_ENV == "development":
+    SECRET_KEY = os.environ.get(
+        "SECRET_KEY",
+        "django-insecure-local-development-key"
+    )
+else:
+    SECRET_KEY = os.environ["SECRET_KEY"]
+
+DEBUG = (
+    os.environ.get("DEBUG", "True").lower() == "true"
+    if APP_ENV == "development"
+    else os.environ.get("DEBUG", "False").lower() == "true"
+)
+
+if APP_ENV == "production" and DEBUG:
+    raise ValueError("DEBUG must be False in production")
+
+# Database configuration
+DB_HOST = os.environ.get("DB_HOST")
+
+if APP_ENV == "development" and not DB_HOST:
+    # Local development without PostgreSQL
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
     }
-}
+else:
+    # PostgreSQL is mandatory for CI and production
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ["DB_HOST"],
+            "PORT": os.environ.get("DB_PORT", "5432"),
+            "OPTIONS": {
+                "sslmode": os.environ.get("DB_SSLMODE", "prefer")
+            },
+        }
+    }
 
 
 # Password validation
@@ -160,7 +201,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
@@ -174,3 +215,30 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
+HTTPS_ENABLED = os.environ.get("HTTPS_ENABLED", "False").lower() == "true"
+
+SESSION_COOKIE_SECURE = HTTPS_ENABLED
+CSRF_COOKIE_SECURE = HTTPS_ENABLED
+
+if not DEBUG:
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
