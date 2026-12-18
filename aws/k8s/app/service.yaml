@@ -4,10 +4,11 @@ metadata:
   name: bootstrap-chat-app-service
   namespace: chat-app
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: bootstrap-chat-app
   ports:
   - port: 80
     targetPort: 8000
+    nodePort: 30080
     protocol: TCP

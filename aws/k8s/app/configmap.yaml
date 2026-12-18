@@ -4,12 +4,13 @@ metadata:
   name: bootstrap-chat-app-config
   namespace: chat-app
 data:
-  ALLOWED_HOSTS: "127.0.0.1,localhost,bootstrap-chat-app"
-  CSRF_TRUSTED_ORIGINS: "http://127.0.0.1,http://localhost"
+  ALLOWED_HOSTS: "bootstrap-chatapp.duckdns.org,127.0.0.1,localhost"
+  CSRF_TRUSTED_ORIGINS: "http://127.0.0.1,http://localhost,https://bootstrap-chatapp.duckdns.org"
   DEBUG: "False"
-  REDIS_URL: "redis://redis:6379"
+  REDIS_URL: "redis://redis-service:6379"
   REDIS_PORT: "6379"
-  HTTPS_ENABLED: "True"
+  HTTPS_ENABLED: "False"
   DB_NAME: "chatapp-db"
-  DB_HOST: "db"
+  DB_HOST: "postgres-service"
   DB_PORT: "5432"
+  APP_ENV: "production"

@@ -28,6 +28,24 @@ spec:
             name: bootstrap-chat-app-config
         - secretRef:
             name: bootstrap-chat-app-secret
+        readinessProbe:
+          httpGet:
+            path: /health/
+            port: 8000
+            httpHeaders:
+            - name: Host
+              value: bootstrap-chatapp.duckdns.org
+          periodSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          httpGet:
+            path: /health/live/
+            port: 8000
+            httpHeaders:
+            - name: Host
+              value: bootstrap-chatapp.duckdns.org
+          initialDelaySeconds: 20
+          periodSeconds: 10
           
         ports:
         - containerPort: 8000
