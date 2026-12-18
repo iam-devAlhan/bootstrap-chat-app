@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-statefulset
+  namespace: chat-app
+spec:
+  selector:
+    matchLabels:
+      app: postgres # has to match .spec.template.metadata.labels
+  serviceName: "postgres-service"
+  replicas: 1 # by default is 1
+  minReadySeconds: 10 # by default is 0
+  template:
+    metadata:
+      labels:
+        app: postgres # has to match .spec.selector.matchLabels
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        ports:
+        - containerPort: 5432
+          name: db
+        envFrom:
+        - secretRef:
+            name: postgres-secret
+        - configMapRef:
+            name: postgres-configmap
+        volumeMounts:
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+        startupProbe:
+          exec:
+            command:
+              - pg_isready
+              - -h
+              - 127.0.0.1
+              - -p
+              - "5432"
+          periodSeconds: 5
+          failureThreshold: 30
+        readinessProbe:
+          exec:
+            command:
+              - pg_isready
+              - -h
+              - 127.0.0.1
+              - -p
+              - "5432"
+          periodSeconds: 5
+          failureThreshold: 3
+        livenessProbe:
+          exec:
+            command:
+              - pg_isready
+              - -h
+              - 127.0.0.1
+              - -p
+              - "5432"
+          periodSeconds: 10
+          failureThreshold: 5
+  volumeClaimTemplates:
+  - metadata:
+      name: pgdata
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      storageClassName: "standard"
+      resources:
+        requests:
+          storage: 1Gi

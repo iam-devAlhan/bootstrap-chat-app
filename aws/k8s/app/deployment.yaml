@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bootstrap-chat-app-deployment
+  namespace: chat-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bootstrap-chat-app
+  template:
+    metadata:
+      labels:
+        app: bootstrap-chat-app
+    spec:
+      containers:
+      - name: bootstrap-chat-app
+        image: alhaanahmd444/bootstrap-chat-app:v0.1
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        envFrom:
+        - configMapRef:
+            name: bootstrap-chat-app-config
+        - secretRef:
+            name: bootstrap-chat-app-secret
+          
+        ports:
+        - containerPort: 8000

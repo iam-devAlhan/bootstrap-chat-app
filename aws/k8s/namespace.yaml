@@ -1,0 +1,4 @@
+apiVersion: v1        # which version of the Kubernetes API to use
+kind: Namespace       # what we are creating
+metadata:
+  name: chat-app 
