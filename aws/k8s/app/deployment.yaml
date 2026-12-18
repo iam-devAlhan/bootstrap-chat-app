@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: bootstrap-chat-app
-        image: alhaanahmd444/bootstrap-chat-app:v0.1
+        image: alhaanahmd444/bootstrap-chat-message-app:v0.1
         resources:
           requests:
             memory: "128Mi"
