@@ -5,3 +5,6 @@ db.sqlite3
 .env
 env/
 aws/k8s/*/secret.yaml
+aws/infra/ansible/*.ini
+aws/infra/ansible/*.cfg
+aws/infra/ansible/.ansible

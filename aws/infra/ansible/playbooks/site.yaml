@@ -1,0 +1,39 @@
+- name: Create Text File and Read from it
+  hosts: web
+  become: true
+  vars:
+    app_dir: /opt/app
+  tasks:
+  - name: Install Tree Module for Viewing Files in a directory
+    ansible.builtin.apt:
+      name: tree
+      state: present
+      update_cache: True
+  - name: Create a directory or Ensure if it exists
+    ansible.builtin.file:
+      path: "{{ app_dir }}"
+      state: directory
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user }}"
+      mode: '0755'
+  - name: Run tree on the app directory
+    ansible.builtin.command: tree {{ app_dir }}
+    register: tree_out
+    changed_when: false
+
+  - name: Write the tree output to a file
+    ansible.builtin.copy:
+      dest: "{{ app_dir }}/contents.txt"
+      content: "{{ tree_out.stdout }}"
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user }}"
+      mode: "0755"
+
+  - name: Read the file back
+    ansible.builtin.command: cat {{ app_dir }}/contents.txt
+    register: file_out
+    changed_when: false
+
+  - name: Show the content
+    ansible.builtin.debug:
+      msg: "{{ file_out.stdout_lines }}"
