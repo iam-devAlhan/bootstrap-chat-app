@@ -1,0 +1,22 @@
+- name: Configure Linux for VPS / Hosting
+  hosts: web
+  become: true
+  
+  tasks:
+  - name: Ping Server
+    ansible.builtin.ping:
+      data: hello
+  - name: Update Packages
+    ansible.builtin.apt:
+      update_cache: true
+      cache_valid_time: 3600
+      upgrade: safe
+  - name: Collect Ansible Facts
+    ansible.builtin.service_facts:
+  - name: Verify SSH Service is running on Target VM
+    ansible.builtin.assert:
+      that:
+      - ansible_facts.services['ssh.service'].state == 'running'
+
+      
+    
